@@ -361,7 +361,7 @@
         $('form').classList.add('cache');
         $('recap').innerHTML = '<b>' + esc(maj(r.dateTexte)) + '</b><br>à ' + r.heure.replace(':','h') + ' · ' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') +
           (r.emplacement && r.emplacement !== 'Pas de préférence' ? '<br><span style="color:var(--gris);font-size:14px">' + esc(r.emplacement) + ' (sous réserve de place)</span>' : '');
-        $('merciTexte').innerHTML = 'Un mail de confirmation vient de partir à <b>' + esc(r.email) + '</b>. Vous recevrez un second mail avec <b>votre numéro de table</b> dès que l’équipe aura confirmé la réservation.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
+        $('merciTexte').innerHTML = 'Un mail de confirmation vient de partir à <b>' + esc(r.email) + '</b>. Vous recevrez un mail dès que l’équipe aura validé votre demande, puis <b>votre numéro de table le jour de votre venue</b>.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
         $('merci').classList.remove('cache');
         window.scrollTo(0, 0);
       })
