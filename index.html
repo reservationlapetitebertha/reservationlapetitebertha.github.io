@@ -111,7 +111,7 @@
     <div id="ongletTable">
       <div class="bandeau" style="margin:-4px 0 14px">
         <span class="pastille">🗓️ Du mardi au samedi soir</span>
-        <span class="pastille">🕖 Arrivée entre 19h et 21h</span>
+        <span class="pastille">🕖 2 services : 19h – 21h ou 21h – 23h</span>
         <span class="pastille" id="pMin">👥 À partir de 6 personnes</span>
       </div>
 
@@ -126,7 +126,7 @@
         <label for="date">Quel soir ?</label>
         <select id="date" name="date" required></select>
 
-        <label>Heure d'arrivée</label>
+        <label>Créneau</label>
         <div class="chips" id="creneaux"></div>
 
         <label for="emplacement">Emplacement souhaité</label>
@@ -324,7 +324,7 @@
 
     var box = $('creneaux');
     i.creneaux.forEach(function(h){
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = h.replace(':', 'h');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = (i.libelles && i.libelles[h]) || h.replace(':', 'h');
       b.onclick = function(){ heureChoisie = h; [].forEach.call(box.children, function(c){ c.classList.toggle('actif', c === b); }); };
       box.appendChild(b);
     });
@@ -346,7 +346,7 @@
       commentaire: $('commentaire').value, emplacement: $('emplacement').value, consentement: $('consentement').checked
     };
     if (!data.date) return erreur('erreur', 'Choisissez un soir.');
-    if (!data.heure) return erreur('erreur', "Choisissez une heure d'arrivée.");
+    if (!data.heure) return erreur('erreur', "Choisissez un créneau.");
     if (data.nom.trim().length < 2) return erreur('erreur', 'Indiquez votre nom.');
     if (data.telephone.replace(/\D/g, '').length < 8) return erreur('erreur', 'Indiquez un numéro de téléphone valide.');
     if (!emailOk(data.email)) return erreur('erreur', 'Indiquez une adresse e-mail valide : elle sert à vous envoyer la confirmation.');
@@ -359,7 +359,7 @@
       .withSuccessHandler(function(r){
         btn.disabled = false; btn.textContent = 'Réserver ma table';
         $('form').classList.add('cache');
-        $('recap').innerHTML = '<b>' + esc(maj(r.dateTexte)) + '</b><br>à ' + r.heure.replace(':','h') + ' · ' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') +
+        $('recap').innerHTML = '<b>' + esc(maj(r.dateTexte)) + '</b><br>' + esc(r.heureTexte || r.heure.replace(':','h')) + ' · ' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') +
           (r.emplacement && r.emplacement !== 'Pas de préférence' ? '<br><span style="color:var(--gris);font-size:14px">' + esc(r.emplacement) + ' (sous réserve de place)</span>' : '');
         $('merciTexte').innerHTML = 'Un mail de confirmation vient de partir à <b>' + esc(r.email) + '</b>. Vous recevrez un mail dès que l’équipe aura validé votre demande, puis <b>votre numéro de table le jour de votre venue</b>.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
         $('merci').classList.remove('cache');
