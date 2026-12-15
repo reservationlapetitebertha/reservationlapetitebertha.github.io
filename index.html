@@ -44,6 +44,7 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{border:1px solid var(--ligne);background:#191512;color:var(--creme);border-radius:10px;
     padding:9px 12px;font:inherit;font-size:15px;cursor:pointer}
+  .chip.off{opacity:.45;text-decoration:line-through;cursor:not-allowed}
   .chip.actif{background:var(--ambre);border-color:var(--ambre);color:#1f1a17;font-weight:700}
   .note{font-size:12.5px;color:var(--gris);margin-top:6px}
   .rgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--gris);margin-top:18px}
@@ -128,6 +129,7 @@
 
         <label>Créneau</label>
         <div class="chips" id="creneaux"></div>
+        <div class="note cache" id="noteCreneau"></div>
 
         <label for="emplacement">Emplacement souhaité</label>
         <select id="emplacement" name="emplacement">
@@ -148,7 +150,7 @@
 
         <label for="email">E-mail</label>
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required>
-        <div class="note">✉️ Votre e-mail sert uniquement à vous envoyer la confirmation de votre réservation, puis votre numéro de table.</div>
+        <div class="note">✉️ Votre e-mail sert uniquement à vous envoyer la confirmation de votre pré-réservation, puis votre numéro de table.</div>
 
         <label for="commentaire">Un message ? <span class="opt">(anniversaire, chaise bébé…)</span></label>
         <textarea id="commentaire" name="commentaire" maxlength="500"></textarea>
@@ -160,15 +162,15 @@
         </div>
 
         <div class="erreur" id="erreur"></div>
-        <button class="btn" id="envoyer" type="submit">Réserver ma table</button>
+        <button class="btn" id="envoyer" type="submit">Envoyer ma pré-réservation</button>
       </form>
 
       <div class="merci cache" id="merci">
         <div class="rond">✓</div>
-        <h2>C'est noté !</h2>
+        <h2>Pré-réservation envoyée !</h2>
         <div class="recap" id="recap"></div>
         <p style="color:var(--gris);font-size:14px;margin:0" id="merciTexte"></p>
-        <button class="btn sec" type="button" id="encoreTable">Faire une autre réservation</button>
+        <button class="btn sec" type="button" id="encoreTable">Faire une autre pré-réservation</button>
       </div>
     </div>
 
@@ -318,20 +320,44 @@
     if (i.nbEvenements) { $('nbEvts').textContent = i.nbEvenements; $('nbEvts').classList.remove('cache'); }
 
     var sel = $('date');
-    i.dates.forEach(function(iso){ var o = document.createElement('option'); o.value = iso; o.textContent = libelleDate(iso); sel.appendChild(o); });
+    i.dates.forEach(function(iso){
+      var o = document.createElement('option'); o.value = iso;
+      var d = (i.dispos || {})[iso], plein = d && i.creneaux.every(function(h){ return !d[h]; });
+      o.textContent = libelleDate(iso) + (plein ? ' — complet' : ''); sel.appendChild(o);
+    });
     if (!i.dates.length){ var o = document.createElement('option'); o.textContent = 'Aucune date disponible'; o.value = ''; sel.appendChild(o); }
     (i.emplacements || []).forEach(function(e){ var o = document.createElement('option'); o.value = e; o.textContent = e + ' (sous réserve de place)'; $('emplacement').appendChild(o); });
-
-    var box = $('creneaux');
-    i.creneaux.forEach(function(h){
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = (i.libelles && i.libelles[h]) || h.replace(':', 'h');
-      b.onclick = function(){ heureChoisie = h; [].forEach.call(box.children, function(c){ c.classList.toggle('actif', c === b); }); };
-      box.appendChild(b);
-    });
+    sel.onchange = majCreneaux;
+    majCreneaux();
 
     $('chargement').classList.add('cache');
     $('vuePrincipale').classList.remove('cache');
     if (PARAMS.onglet === 'evenements') ouvrirOnglet('evts');
+  }
+
+  function placesRestantes(h){
+    var d = (infos.dispos || {})[$('date').value];
+    return d && h in d ? d[h] : infos.maxPersonnes;
+  }
+  function majNoteCreneau(){
+    var lib = heureChoisie && infos.liberations && infos.liberations[heureChoisie];
+    $('noteCreneau').textContent = lib ? '⏱️ Sur ce créneau, la table est à libérer à ' + lib + '.' : '';
+    $('noteCreneau').classList.toggle('cache', !lib);
+  }
+  function majCreneaux(){
+    var box = $('creneaux'); box.innerHTML = '';
+    infos.creneaux.forEach(function(h){
+      var reste = placesRestantes(h), lib = (infos.libelles && infos.libelles[h]) || h.replace(':', 'h');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      if (!reste) { b.className += ' off'; b.disabled = true; b.textContent = lib + ' · complet'; if (heureChoisie === h) heureChoisie = null; }
+      else {
+        b.textContent = lib;
+        if (heureChoisie === h) b.classList.add('actif');
+        b.onclick = function(){ heureChoisie = h; [].forEach.call(box.children, function(c){ c.classList.toggle('actif', c === b); }); majNoteCreneau(); };
+      }
+      box.appendChild(b);
+    });
+    majNoteCreneau();
   }
 
   $('moins').onclick = function(){ var p = $('personnes'); p.value = Math.max(infos ? infos.minPersonnes : 6, (+p.value || 1) - 1); };
@@ -352,20 +378,21 @@
     if (!emailOk(data.email)) return erreur('erreur', 'Indiquez une adresse e-mail valide : elle sert à vous envoyer la confirmation.');
     if (!(+data.personnes >= infos.minPersonnes)) return erreur('erreur', 'Les réservations sont possibles à partir de ' + infos.minPersonnes + ' personnes.');
     if (+data.personnes > infos.maxPersonnes) return erreur('erreur', 'Pour plus de ' + infos.maxPersonnes + ' personnes, merci de nous contacter.');
+    if (+data.personnes > placesRestantes(data.heure)) return erreur('erreur', 'Il ne reste que ' + placesRestantes(data.heure) + ' places sur ce créneau.');
     if (!data.consentement) return erreur('erreur', "Merci de cocher la case d'accord pour l'utilisation de vos coordonnées.");
 
     var btn = $('envoyer'); btn.disabled = true; btn.textContent = 'Envoi en cours…';
     google.script.run
       .withSuccessHandler(function(r){
-        btn.disabled = false; btn.textContent = 'Réserver ma table';
+        btn.disabled = false; btn.textContent = 'Envoyer ma pré-réservation';
         $('form').classList.add('cache');
         $('recap').innerHTML = '<b>' + esc(maj(r.dateTexte)) + '</b><br>' + esc(r.heureTexte || r.heure.replace(':','h')) + ' · ' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') +
           (r.emplacement && r.emplacement !== 'Pas de préférence' ? '<br><span style="color:var(--gris);font-size:14px">' + esc(r.emplacement) + ' (sous réserve de place)</span>' : '');
-        $('merciTexte').innerHTML = 'Un mail de confirmation vient de partir à <b>' + esc(r.email) + '</b>. Vous recevrez un mail dès que l’équipe aura validé votre demande, puis <b>votre numéro de table le jour de votre venue</b>.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
+        $('merciTexte').innerHTML = 'Un mail récapitulatif vient de partir à <b>' + esc(r.email) + '</b>. Vous recevrez un mail dès que l’équipe aura validé votre pré-réservation, puis <b>votre numéro de table le jour de votre venue</b>.<br><br>Si elle n’a pas pu être validée, vous pouvez tout de même venir : nous ferons notre possible pour vous installer.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
         $('merci').classList.remove('cache');
         window.scrollTo(0, 0);
       })
-      .withFailureHandler(function(e){ btn.disabled = false; btn.textContent = 'Réserver ma table'; erreur('erreur', msgErr(e)); })
+      .withFailureHandler(function(e){ btn.disabled = false; btn.textContent = 'Envoyer ma pré-réservation'; erreur('erreur', msgErr(e)); })
       .envoyerReservation(data);
   });
   $('encoreTable').onclick = function(){
