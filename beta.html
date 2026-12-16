@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réserver (bêta) — La Petite Bertha</title>
+  <meta name="robots" content="noindex">
+<meta name="description" content="Réservez votre table ou inscrivez-vous aux événements de La Petite Bertha, halle gourmande et festive à Tarbes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --fond:#1f1a17; --carte:#2a2420; --creme:#f6efe4; --gris:#b9ada0;
+    --ambre:#e8a33d; --brique:#c2452d; --ligne:#3d3530; --ok:#5fb37a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fond);color:var(--creme);
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45;
+    background-image:radial-gradient(circle at 20% -10%,rgba(232,163,61,.18),transparent 45%),
+                     radial-gradient(circle at 110% 10%,rgba(194,69,45,.18),transparent 40%);
+    min-height:100vh}
+  .page{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+  header{text-align:center;margin-bottom:18px}
+  .sur-titre{letter-spacing:.25em;text-transform:uppercase;font-size:12px;color:var(--ambre);font-weight:700}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:38px;margin:6px 0 4px;line-height:1.05}
+  .sous{color:var(--gris);font-size:15px}
+  .bandeau{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .pastille{border:1px solid var(--ligne);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--gris)}
+  .onglets{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#191512;border:1px solid var(--ligne);
+    border-radius:14px;padding:5px;margin-bottom:16px}
+  .onglet{border:0;background:none;color:var(--gris);font:inherit;font-size:15px;font-weight:700;padding:11px 8px;border-radius:10px;cursor:pointer}
+  .onglet.actif{background:var(--ambre);color:#1f1a17}
+  .onglet .nb{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:var(--brique);color:#fff;font-size:12px}
+  form,.merci,.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:22px}
+  label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+  label.premier{margin-top:0}
+  .opt{color:var(--gris);font-weight:400}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--creme);
+    background:#191512;border:1px solid var(--ligne);border-radius:12px;padding:12px 14px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--ambre)}
+  textarea{min-height:80px;resize:vertical}
+  .ligne{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .compteur{display:flex;align-items:center;gap:10px}
+  .compteur button{width:48px;height:48px;border-radius:12px;border:1px solid var(--ligne);
+    background:#191512;color:var(--creme);font-size:22px;cursor:pointer;flex:none}
+  .compteur input{text-align:center;font-weight:700;font-size:20px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--ligne);background:#191512;color:var(--creme);border-radius:10px;
+    padding:9px 12px;font:inherit;font-size:15px;cursor:pointer}
+  .planBox{background:#fff;border-radius:12px;padding:6px;margin-top:6px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .planBox svg{display:block;width:100%;height:auto}
+  .planBox.zoom svg{width:220%}
+  .tbl .tb{transition:fill .15s}
+  .tbl.pris .tb{fill:#9c948b;stroke:#6d655d}
+  .tbl.pris .tn,.tbl.pris .tc{fill:#fff}
+  .tbl.dispo{cursor:pointer}
+  .tbl.dispo .tb{fill:#cdebd6;stroke:#2f8a4c;stroke-width:2.2}
+  .tbl.choisi .tb{fill:#e8a33d;stroke:#1f1a17;stroke-width:3}
+  .legende{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--gris);margin:8px 0 2px}
+  .legende i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .outilsPlan{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .btnPetit{border:1px solid var(--ligne);background:#191512;color:var(--creme);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .choixTable{font-weight:700;color:var(--ambre)}
+  .beta{display:inline-block;background:var(--brique);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px}
+  .chip.off{opacity:.45;text-decoration:line-through;cursor:not-allowed}
+  .chip.actif{background:var(--ambre);border-color:var(--ambre);color:#1f1a17;font-weight:700}
+  .note{font-size:12.5px;color:var(--gris);margin-top:6px}
+  .rgpd{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--gris);margin-top:18px}
+  .rgpd input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--ambre)}
+  .rgpd label{margin:0;font-weight:400}
+  .btn{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;font:inherit;
+    font-size:17px;font-weight:800;background:var(--ambre);color:#1f1a17;cursor:pointer;letter-spacing:.02em}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.sec{background:transparent;border:1px solid var(--ligne);color:var(--creme)}
+  .btn.danger{background:var(--brique);color:#fff}
+  .erreur{background:rgba(194,69,45,.15);border:1px solid var(--brique);color:#ffb4a5;
+    border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;display:none}
+  .merci{text-align:center}
+  .rond{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;
+    display:grid;place-items:center;font-size:34px;margin:4px auto 12px}
+  .rond.att{background:var(--ambre);color:#1f1a17}
+  .merci h2,.carte h2{font-family:Georgia,serif;margin:0 0 6px}
+  .recap{background:#191512;border-radius:12px;padding:12px;margin:14px 0;font-size:16px}
+  footer{text-align:center;color:var(--gris);font-size:12px;margin-top:18px}
+  .chargement{text-align:center;color:var(--gris);padding:30px}
+  a{color:var(--ambre)}
+  .cache{display:none!important}
+
+  /* Événements */
+  .evt{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;overflow:hidden;margin-bottom:16px}
+  .evt img{width:100%;display:block;max-height:420px;object-fit:cover;background:#191512}
+  .evt .corps{padding:16px 18px 18px}
+  .evt .date{color:var(--ambre);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .evt h3{font-family:Georgia,serif;font-size:24px;margin:4px 0 6px;line-height:1.15}
+  .evt .desc{color:#e9dccb;font-size:15px;white-space:pre-line}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+  .tag{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 9px;border:1px solid var(--ligne);color:var(--gris)}
+  .tag.prix{border-color:rgba(232,163,61,.5);color:#ffd28f;background:rgba(232,163,61,.12)}
+  .tag.places{border-color:rgba(95,179,122,.5);color:#9be0b1;background:rgba(95,179,122,.12)}
+  .tag.complet{border-color:rgba(194,69,45,.6);color:#ffb4a5;background:rgba(194,69,45,.15)}
+  .evt .btn{margin-top:14px}
+  .vide{text-align:center;color:var(--gris);padding:34px 16px;background:var(--carte);border:1px dashed var(--ligne);border-radius:18px}
+  .avert{background:rgba(232,163,61,.12);border:1px solid rgba(232,163,61,.5);color:#ffd28f;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:6px}
+  .retour{background:none;border:0;color:var(--gris);font:inherit;font-size:14px;cursor:pointer;padding:0;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="sur-titre">Halle gourmande &amp; festive</div>
+    <h1 id="nom">La Petite Bertha</h1>
+    <div class="sous" id="sousTitre">Réservez votre table ou inscrivez-vous à nos événements</div>
+  </header>
+
+  <div id="chargement" class="chargement">Chargement…</div>
+
+  <!-- ===================== ANNULATION (lien du mail) ===================== -->
+  <div id="vueAnnulation" class="cache">
+    <div class="carte" id="annulCarte"></div>
+  </div>
+
+  <!-- ===================== PAGE PRINCIPALE ===================== -->
+  <div id="vuePrincipale" class="cache">
+    <div class="onglets">
+      <button class="onglet actif" data-o="table">🍽️ Réserver une table</button>
+      <button class="onglet" data-o="evts">🎉 Événements<span class="nb cache" id="nbEvts"></span></button>
+    </div>
+
+    <!-- ---------- Onglet table ---------- -->
+    <div id="ongletTable">
+      <div class="bandeau" style="margin:-4px 0 14px">
+        <span class="pastille">🗓️ Du mardi au samedi soir</span>
+        <span class="pastille">🕖 2 services : 19h – 21h30 ou 21h30 – 23h</span>
+        <span class="pastille" id="pMin">👥 À partir de 6 personnes</span>
+      </div>
+
+      <form id="form" autocomplete="on" novalidate>
+        <label class="premier">Combien serez-vous ?</label>
+        <div class="compteur">
+          <button type="button" id="moins" aria-label="Moins">−</button>
+          <input id="personnes" name="personnes" type="number" inputmode="numeric" min="6" value="6">
+          <button type="button" id="plus" aria-label="Plus">+</button>
+        </div>
+
+        <label for="date">Quel soir ?</label>
+        <select id="date" name="date" required></select>
+
+        <label>Créneau</label>
+        <div class="chips" id="creneaux"></div>
+        <div class="note cache" id="noteCreneau"></div>
+
+        <label>Votre table <span class="beta">BÊTA</span></label>
+        <div class="note" id="infoTables">Choisissez le nombre de personnes, le soir et le créneau : les tables libres s'affichent en vert.</div>
+        <div class="outilsPlan">
+          <div id="choixTable" class="choixTable"></div>
+          <button type="button" class="btnPetit" id="zoomPlan">🔍 Agrandir le plan</button>
+        </div>
+        <div class="planBox" id="planBox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 801" id="planSvg" role="img" aria-label="Plan des tables">
+<style>
+.sol{fill:#eef3ef} .tech{fill:#e4e1dc;stroke:#9a948c;stroke-width:1} .scene{fill:#3b3330;stroke:#1f1a17;stroke-width:1.5}
+.bar{fill:#d9b27a;stroke:#8a6a3c;stroke-width:1} .stand{fill:#f2c9a0;stroke:#b07a48;stroke-width:1} .caisse{fill:#cfd8e3;stroke:#7a8aa0}
+.zone{fill:none;stroke:none} .zt{font:700 10px Arial;fill:#8a7d70} .tb{fill:#fff;stroke:#1f1a17;stroke-width:1.3} .tr{fill:#ece7e0;stroke:#8a7d70;stroke-width:1;stroke-dasharray:3 2} .tn{font:700 10px Arial;fill:#1f1a17;text-anchor:middle} .tc{font:8px Arial;fill:#8a7d70;text-anchor:middle}
+.g{stroke:#d5dcd7;stroke-width:.6} .cloison{stroke:#1f1a17;stroke-width:3} .mur{fill:none;stroke:#1f1a17;stroke-width:4;stroke-linejoin:round}
+.lab{font-family:Arial;font-weight:700;fill:#3a332e;text-anchor:middle} .scene+text,.scene~text{} .sub{font:700 11px Arial;fill:#3a332e;text-anchor:middle}
+.ex{fill:#1e8a4c} .ext{font:700 8px Arial;fill:#fff;text-anchor:middle} .entree{font:700 12px Arial;fill:#1e8a4c;text-anchor:middle}
+</style>
+<rect width="100%" height="100%" fill="#fff"/><polygon points="51.0,29.3 906.6,29.3 906.6,776.4 224.6,776.4 224.6,760.9 63.4,760.9 63.4,336.2 51.0,336.2" class="sol"/><rect x="661.7" y="29.3" width="244.9" height="71.3" class="tech"/><text x="784.2" y="69.0" class="lab" font-size="11">ARRIÈRE-SCÈNE</text><rect x="51.0" y="29.3" width="384.4" height="266.6" class="stand"/><text x="243.2" y="159.6" class="lab" font-size="15">CARTEL DI BERTHA</text><text x="243.2" y="174.6" class="sub">L’Atelier du Burger</text><rect x="435.4" y="29.3" width="226.3" height="145.7" class="scene"/><text x="548.5" y="106.1" class="lab" font-size="16" fill="#f6efe4" style="fill:#f6efe4">SCÈNE</text><rect x="317.6" y="295.9" width="86.8" height="102.3" class="bar"/><text x="361.0" y="344.0" class="lab" font-size="12">BAR</text><text x="361.0" y="359.0" class="sub">À COCKTAILS</text><rect x="317.6" y="398.2" width="86.8" height="189.1" class="bar"/><text x="361.0" y="496.8" class="lab" font-size="13">BAR</text><rect x="739.2" y="100.6" width="167.4" height="96.1" class="stand"/><text x="822.9" y="152.6" class="lab" font-size="11">BULLES ET COQUILLES</text><rect x="736.1" y="314.5" width="161.2" height="86.8" class="stand"/><text x="816.7" y="361.9" class="lab" font-size="11">LA PETITE MOUSSE</text><rect x="733.0" y="497.4" width="158.1" height="83.7" class="stand"/><text x="812.0" y="543.2" class="lab" font-size="11">VINXO</text><rect x="729.9" y="671.0" width="173.6" height="105.4" class="stand"/><text x="816.7" y="727.7" class="lab" font-size="11">PLANCHA BY CARROY</text><polygon points="274.2,587.3 457.1,587.3 457.1,776.4 224.6,776.4 224.6,677.2 274.2,677.2" class="tech"/><text x="348.6" y="689.6" class="lab" font-size="12">SANITAIRES</text><line x1="509.8" y1="633.8" x2="640.0" y2="633.8" class="cloison"/><text x="550.1" y="714.4" class="lab" font-size="11">HALL D’ENTRÉE</text><rect x="640.0" y="633.8" width="89.9" height="142.6" class="caisse"/><text x="685.0" y="709.1" class="lab" font-size="10">VESTIAIRE</text><rect x="463.3" y="218.4" width="229.4" height="210.8" class="zone"/><rect x="466.4" y="469.5" width="226.3" height="120.9" class="zone"/><rect x="69.6" y="336.2" width="189.1" height="334.8" class="zone"/><text x="75.6" y="351.2" class="zt">C · Salle 1</text><rect x="69.6" y="671.0" width="150.0" height="83.7" class="zone"/><g class="tbl" data-n="1"><rect x="126.3" y="358.1" width="58.9" height="27.9" rx="2" class="tb"/><text x="155.7" y="372.1" class="tn">1</text><text x="155.7" y="381.1" class="tc">10 pl.</text></g><g class="tbl" data-n="2"><rect x="126.3" y="402.7" width="58.9" height="27.9" rx="2" class="tb"/><text x="155.7" y="416.6" class="tn">2</text><text x="155.7" y="425.6" class="tc">8 pl.</text></g><g class="tbl" data-n="3"><rect x="124.7" y="448.9" width="58.9" height="27.9" rx="2" class="tb"/><text x="154.1" y="462.8" class="tn">3</text><text x="154.1" y="471.8" class="tc">8 pl.</text></g><g class="tbl" data-n="4"><rect x="124.7" y="493.4" width="58.9" height="27.9" rx="2" class="tb"/><text x="154.1" y="507.4" class="tn">4</text><text x="154.1" y="516.4" class="tc">8 pl.</text></g><g class="tbl" data-n="5"><rect x="121.5" y="546.1" width="58.9" height="27.9" rx="2" class="tb"/><text x="150.9" y="560.0" class="tn">5</text><text x="150.9" y="569.0" class="tc">8 pl.</text></g><g class="tbl" data-n="6"><rect x="212.7" y="366.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="226.6" y="393.6" class="tn">6</text><text x="226.6" y="404.6" class="tc">10 pl.</text></g><g class="tbl" data-n="7"><rect x="211.9" y="443.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="225.8" y="470.5" class="tn">7</text><text x="225.8" y="481.5" class="tc">10 pl.</text></g><g class="tbl" data-n="8"><rect x="211.1" y="526.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="225.0" y="554.0" class="tn">8</text><text x="225.0" y="565.0" class="tc">10 pl.</text></g><g class="tbl" data-n="9"><rect x="64.4" y="619.7" width="27.9" height="58.9" rx="2" class="tb"/><text x="78.4" y="647.2" class="tn">9</text><text x="78.4" y="658.2" class="tc">10 pl.</text></g><g class="tbl" data-n="10"><rect x="114.4" y="619.7" width="27.9" height="58.9" rx="2" class="tb"/><text x="128.3" y="647.2" class="tn">10</text><text x="128.3" y="658.2" class="tc">10 pl.</text></g><g class="tbl" data-n="11"><rect x="164.3" y="619.7" width="27.9" height="58.9" rx="2" class="tb"/><text x="178.3" y="647.2" class="tn">11</text><text x="178.3" y="658.2" class="tc">10 pl.</text></g><g class="tbl" data-n="12"><rect x="64.4" y="700.8" width="27.9" height="58.9" rx="2" class="tb"/><text x="78.4" y="728.2" class="tn">12</text><text x="78.4" y="739.2" class="tc">10 pl.</text></g><g class="tbl" data-n="13"><rect x="114.4" y="700.8" width="27.9" height="58.9" rx="2" class="tb"/><text x="128.3" y="728.2" class="tn">13</text><text x="128.3" y="739.2" class="tc">10 pl.</text></g><g class="tbl" data-n="14"><rect x="164.3" y="700.8" width="27.9" height="58.9" rx="2" class="tb"/><text x="178.3" y="728.2" class="tn">14</text><text x="178.3" y="739.2" class="tc">10 pl.</text></g><g class="tbl" data-n="15"><rect x="470.5" y="174.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="484.4" y="201.5" class="tn">15</text><text x="484.4" y="212.5" class="tc">10 pl.</text></g><g class="tbl" data-n="16"><rect x="510.8" y="174.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="524.7" y="201.5" class="tn">16</text><text x="524.7" y="212.5" class="tc">10 pl.</text></g><g class="tbl" data-n="17"><rect x="547.0" y="174.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="561.0" y="201.5" class="tn">17</text><text x="561.0" y="212.5" class="tc">10 pl.</text></g><g class="tbl" data-n="18"><rect x="583.3" y="174.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="597.2" y="201.5" class="tn">18</text><text x="597.2" y="212.5" class="tc">10 pl.</text></g><g class="tbl" data-n="19"><rect x="621.1" y="174.1" width="27.9" height="58.9" rx="2" class="tb"/><text x="635.1" y="201.5" class="tn">19</text><text x="635.1" y="212.5" class="tc">10 pl.</text></g><g class="tbl" data-n="20"><rect x="470.5" y="283.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="484.4" y="310.9" class="tn">20</text><text x="484.4" y="321.9" class="tc">10 pl.</text></g><g class="tbl" data-n="21"><rect x="510.8" y="283.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="524.7" y="310.9" class="tn">21</text><text x="524.7" y="321.9" class="tc">10 pl.</text></g><g class="tbl" data-n="22"><rect x="547.0" y="283.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="561.0" y="310.9" class="tn">22</text><text x="561.0" y="321.9" class="tc">10 pl.</text></g><g class="tbl" data-n="23"><rect x="583.3" y="283.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="597.2" y="310.9" class="tn">23</text><text x="597.2" y="321.9" class="tc">10 pl.</text></g><g class="tbl" data-n="24"><rect x="681.6" y="283.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="695.5" y="310.9" class="tn">24</text><text x="695.5" y="321.9" class="tc">10 pl.</text></g><g class="tbl" data-n="25"><rect x="681.6" y="368.5" width="27.9" height="58.9" rx="2" class="tb"/><text x="695.5" y="396.0" class="tn">25</text><text x="695.5" y="407.0" class="tc">10 pl.</text></g><g class="tbl" data-n="26"><rect x="492.9" y="384.0" width="58.9" height="27.9" rx="2" class="tb"/><text x="522.3" y="398.0" class="tn">26</text><text x="522.3" y="407.0" class="tc">10 pl.</text></g><g class="tbl" data-n="27"><rect x="575.8" y="384.0" width="58.9" height="27.9" rx="2" class="tb"/><text x="605.3" y="398.0" class="tn">27</text><text x="605.3" y="407.0" class="tc">10 pl.</text></g><g class="tbl" data-n="28"><rect x="681.6" y="453.6" width="27.9" height="58.9" rx="2" class="tb"/><text x="695.5" y="481.1" class="tn">28</text><text x="695.5" y="492.1" class="tc">10 pl.</text></g><g class="tbl" data-n="29"><circle cx="494.1" cy="438.5" r="17" class="tb"/><text x="494.1" y="439.5" class="tn">29</text><text x="494.1" y="448.5" class="tc">8 pl.</text></g><g class="tbl" data-n="30"><circle cx="494.1" cy="481.4" r="17" class="tb"/><text x="494.1" y="482.4" class="tn">30</text><text x="494.1" y="491.4" class="tc">8 pl.</text></g><g class="tbl" data-n="31"><circle cx="494.1" cy="523.6" r="17" class="tb"/><text x="494.1" y="524.6" class="tn">31</text><text x="494.1" y="533.6" class="tc">8 pl.</text></g><g class="tbl" data-n="32"><circle cx="494.1" cy="566.5" r="17" class="tb"/><text x="494.1" y="567.5" class="tn">32</text><text x="494.1" y="576.5" class="tc">8 pl.</text></g><g class="tbl" data-n="33"><circle cx="494.1" cy="609.5" r="17" class="tb"/><text x="494.1" y="610.5" class="tn">33</text><text x="494.1" y="619.5" class="tc">8 pl.</text></g><g class="tbl" data-n="34"><circle cx="558.6" cy="438.5" r="17" class="tb"/><text x="558.6" y="439.5" class="tn">34</text><text x="558.6" y="448.5" class="tc">8 pl.</text></g><g class="tbl" data-n="35"><circle cx="558.6" cy="481.4" r="17" class="tb"/><text x="558.6" y="482.4" class="tn">35</text><text x="558.6" y="491.4" class="tc">8 pl.</text></g><g class="tbl" data-n="36"><circle cx="558.6" cy="523.6" r="17" class="tb"/><text x="558.6" y="524.6" class="tn">36</text><text x="558.6" y="533.6" class="tc">8 pl.</text></g><g class="tbl" data-n="37"><circle cx="558.6" cy="566.5" r="17" class="tb"/><text x="558.6" y="567.5" class="tn">37</text><text x="558.6" y="576.5" class="tc">8 pl.</text></g><g class="tbl" data-n="38"><circle cx="558.6" cy="609.5" r="17" class="tb"/><text x="558.6" y="610.5" class="tn">38</text><text x="558.6" y="619.5" class="tc">8 pl.</text></g><g class="tbl" data-n="39"><circle cx="623.0" cy="438.5" r="17" class="tb"/><text x="623.0" y="439.5" class="tn">39</text><text x="623.0" y="448.5" class="tc">8 pl.</text></g><g class="tbl" data-n="40"><circle cx="623.0" cy="481.4" r="17" class="tb"/><text x="623.0" y="482.4" class="tn">40</text><text x="623.0" y="491.4" class="tc">8 pl.</text></g><g class="tbl" data-n="41"><circle cx="623.0" cy="523.6" r="17" class="tb"/><text x="623.0" y="524.6" class="tn">41</text><text x="623.0" y="533.6" class="tc">8 pl.</text></g><g class="tbl" data-n="42"><circle cx="623.0" cy="566.5" r="17" class="tb"/><text x="623.0" y="567.5" class="tn">42</text><text x="623.0" y="576.5" class="tc">8 pl.</text></g><g class="tbl" data-n="43"><circle cx="623.0" cy="609.5" r="17" class="tb"/><text x="623.0" y="610.5" class="tn">43</text><text x="623.0" y="619.5" class="tc">8 pl.</text></g><rect x="63.8" y="368.8" width="26" height="26" rx="3" class="tr"/><text x="76.8" y="385.8" class="tn" style="fill:#8a7d70">R</text><rect x="63.8" y="433.6" width="26" height="26" rx="3" class="tr"/><text x="76.8" y="450.6" class="tn" style="fill:#8a7d70">R</text><rect x="63.8" y="490.3" width="26" height="26" rx="3" class="tr"/><text x="76.8" y="507.3" class="tn" style="fill:#8a7d70">R</text><rect x="63.8" y="547.0" width="26" height="26" rx="3" class="tr"/><text x="76.8" y="564.0" class="tn" style="fill:#8a7d70">R</text><polyline points="41.7,29.3 906.6,29.3 906.6,776.4 578.0,776.4" class="mur"/><polyline points="516.0,776.4 224.6,776.4 224.6,760.9 78.9,760.9 63.4,760.9 63.4,336.2 51.0,336.2 51.0,29.3" class="mur"/><text x="547.0" y="796.4" class="entree">▲ ENTRÉE PRINCIPALE</text><g transform="translate(926.4,261.8) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g><g transform="translate(926.4,447.8) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g><g transform="translate(926.4,640.0) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g><g transform="translate(43.6,354.8) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g><g transform="translate(25.0,57.2) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g><g transform="translate(926.4,85.1) rotate(0)"><rect x="-17" y="-7" width="34" height="14" rx="2" class="ex"/><text x="0" y="3.5" class="ext">SORTIE</text></g>
+</svg></div>
+        <div class="legende"><span><i style="background:#cdebd6;border:2px solid #2f8a4c"></i>Libre pour votre groupe</span><span><i style="background:#e8a33d"></i>Votre choix</span><span><i style="background:#9c948b"></i>Déjà réservée</span><span><i style="background:#fff;border:1px solid #999"></i>Non adaptée</span></div>
+        <div class="note">Rondes : 8 places · Rectangles : 8 ou 10 places. Plus de 10 personnes : 2 tables mises bout à bout. Les tables « R » sont gardées pour les clients sans réservation.</div>
+
+        <div class="ligne">
+          <div>
+            <label for="nomClient">Nom</label>
+            <input id="nomClient" name="nom" autocomplete="name" required>
+          </div>
+          <div>
+            <label for="tel">Téléphone</label>
+            <input id="tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required>
+          </div>
+        </div>
+
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required>
+        <div class="note">✉️ Votre e-mail sert uniquement à vous envoyer la confirmation de votre pré-réservation, puis votre numéro de table.</div>
+
+        <label for="commentaire">Un message ? <span class="opt">(anniversaire, chaise bébé…)</span></label>
+        <textarea id="commentaire" name="commentaire" maxlength="500"></textarea>
+
+        <div class="rgpd">
+          <input type="checkbox" id="consentement">
+          <label for="consentement">J'accepte que mes coordonnées soient utilisées uniquement pour gérer ma réservation.
+            Elles ne sont ni revendues ni utilisées à des fins publicitaires.</label>
+        </div>
+
+        <div class="erreur" id="erreur"></div>
+        <button class="btn" id="envoyer" type="submit">Envoyer ma pré-réservation</button>
+      </form>
+
+      <div class="merci cache" id="merci">
+        <div class="rond">✓</div>
+        <h2>Pré-réservation envoyée !</h2>
+        <div class="recap" id="recap"></div>
+        <p style="color:var(--gris);font-size:14px;margin:0" id="merciTexte"></p>
+        <button class="btn sec" type="button" id="encoreTable">Faire une autre pré-réservation</button>
+      </div>
+    </div>
+
+    <!-- ---------- Onglet événements ---------- -->
+    <div id="ongletEvts" class="cache">
+      <div id="listeEvts"></div>
+
+      <div id="vueInscription" class="cache">
+        <button class="retour" id="retourEvts">← Tous les événements</button>
+        <form id="formEvt" novalidate>
+          <div class="date" id="iDate" style="color:var(--ambre);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em"></div>
+          <h2 id="iTitre" style="font-family:Georgia,serif;margin:4px 0 10px"></h2>
+          <div class="avert cache" id="iAttente">⏳ Cet événement est complet : votre inscription sera enregistrée en <b>liste d'attente</b>. Nous vous préviendrons par mail si une place se libère.</div>
+
+          <label class="premier" id="lblEquipe" for="iEquipe">Nom de votre équipe</label>
+          <input id="iEquipe" maxlength="60">
+
+          <label id="lblPers">Nombre de personnes</label>
+          <div class="compteur">
+            <button type="button" id="iMoins" aria-label="Moins">−</button>
+            <input id="iPers" type="number" inputmode="numeric" min="1" value="1">
+            <button type="button" id="iPlus" aria-label="Plus">+</button>
+          </div>
+          <div class="note" id="iPrix"></div>
+
+          <div class="ligne">
+            <div><label for="iNom">Nom</label><input id="iNom" autocomplete="name"></div>
+            <div><label for="iTel">Téléphone</label><input id="iTel" type="tel" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <label for="iEmail">E-mail</label>
+          <input id="iEmail" type="email" inputmode="email" autocomplete="email">
+          <div class="note">✉️ Pour recevoir la confirmation de votre inscription (et l'alerte si une place se libère).</div>
+
+          <div class="rgpd">
+            <input type="checkbox" id="iConsent">
+            <label for="iConsent">J'accepte que mes coordonnées soient utilisées uniquement pour gérer mon inscription.</label>
+          </div>
+          <div class="erreur" id="iErreur"></div>
+          <button class="btn" id="iEnvoyer" type="submit">Je m'inscris</button>
+        </form>
+      </div>
+
+      <div class="merci cache" id="merciEvt">
+        <div class="rond" id="mRond">✓</div>
+        <h2 id="mTitre">Inscription confirmée !</h2>
+        <div class="recap" id="mRecap"></div>
+        <p style="color:var(--gris);font-size:14px;margin:0" id="mTexte"></p>
+        <button class="btn sec" type="button" id="encoreEvt">Voir les autres événements</button>
+      </div>
+    </div>
+  </div>
+
+  <footer id="pied"></footer>
+</div>
+
+<script>
+  /* Lien avec le script Google (Apps Script) qui enregistre tout dans le Google Sheet */
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyKTzv0lINvPdhAn2dW33DO2W2-y2ZRbMAaC5KIsXIjbrNZRu9yaSyb96gUuqavMfRmag/exec';
+  var google = { script: { get run(){ return appel_(); } } };
+  function appel_(){
+    var ok = function(){}, ko = function(){};
+    var p = new Proxy({}, { get: function(_, nom){
+      if (nom === 'withSuccessHandler') return function(f){ ok = f; return p; };
+      if (nom === 'withFailureHandler') return function(f){ ko = f; return p; };
+      return function(){
+        var args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: nom, args: args }) })
+          .then(function(r){ return r.json(); })
+          .then(function(r){ setTimeout(function(){ if (r.ok) ok(r.data); else ko(new Error(r.error)); }, 0); },
+                function(){ ko(new Error('Connexion impossible. Vérifiez votre réseau et réessayez.')); });
+      };
+    }});
+    return p;
+  }
+  var PARAMS = (function(){ var q = new URLSearchParams(location.search), o = {};
+    ['page','type','id','t','onglet'].forEach(function(k){ o[k] = (q.get(k) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80); });
+    return o; })();
+  var infos = null, heureChoisie = null, EVTS = [], EVT = null;
+  var JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function msgErr(e){ return e && e.message ? e.message.replace(/^Error:\s*/, '') : 'Une erreur est survenue, réessayez.'; }
+  function maj(s){ s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function euros(n){ n = Number(n) || 0; return n.toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; }
+  function emailOk(e){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
+
+  function libelleDate(iso){
+    var p = iso.split('-').map(Number), d = new Date(p[0], p[1]-1, p[2], 12);
+    var txt = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
+    var auj = new Date(); auj.setHours(12,0,0,0);
+    var diff = Math.round((d - auj) / 86400000);
+    if (diff === 0) txt = 'Ce soir — ' + txt; else if (diff === 1) txt = 'Demain — ' + txt;
+    return maj(txt);
+  }
+
+  function erreur(id, msg){ var e = $(id); e.textContent = msg || ''; e.style.display = msg ? 'block' : 'none'; return false; }
+
+  /* ============================ ANNULATION ============================ */
+  function pageAnnulation(){
+    $('sousTitre').textContent = 'Annulation';
+    $('chargement').classList.add('cache');
+    $('vueAnnulation').classList.remove('cache');
+    var c = $('annulCarte');
+    c.innerHTML = '<div class="chargement">Vérification…</div>';
+    google.script.run.withSuccessHandler(function(i){
+      if (!i.ok) { c.innerHTML = '<h2>Lien invalide</h2><p style="color:var(--gris)">' + esc(i.message) + '</p>'; return; }
+      var quoi = i.type === 'evt' ? (i.attente ? 'votre place en liste d’attente' : 'votre inscription') : 'votre réservation';
+      var recap = '<div class="recap"><b>' + esc(i.titre) + '</b><br>' + esc(i.details) + '<br><span style="color:var(--gris)">au nom de ' + esc(i.nom) + '</span></div>';
+      if (i.dejaAnnule) { c.innerHTML = '<div class="rond" style="background:#666">✓</div><h2 style="text-align:center">Déjà annulée</h2>' + recap; return; }
+      if (i.tropTard) { c.innerHTML = '<h2>Trop tard pour annuler en ligne</h2>' + recap + '<p style="color:var(--gris)">La date est passée.</p>'; return; }
+      c.innerHTML = '<h2>Annuler ' + quoi + ' ?</h2>' + recap +
+        '<div class="erreur" id="aErreur"></div>' +
+        '<button class="btn danger" id="aOui">Oui, annuler</button>' +
+        '<p style="color:var(--gris);font-size:13px;text-align:center;margin:12px 0 0">Si vous ne souhaitez pas annuler, fermez simplement cette page.</p>';
+      $('aOui').onclick = function(){
+        var b = this; b.disabled = true; b.textContent = 'Annulation…';
+        google.script.run.withSuccessHandler(function(){
+          c.innerHTML = '<div class="rond" style="background:#666">✓</div><h2 style="text-align:center">C’est annulé</h2>' + recap +
+            '<p style="color:var(--gris);text-align:center;margin:0">Merci de nous avoir prévenus. À bientôt !</p>';
+        }).withFailureHandler(function(e){ b.disabled = false; b.textContent = 'Oui, annuler'; erreur('aErreur', msgErr(e)); })
+          .annulerParClient(PARAMS.type, PARAMS.id, PARAMS.t);
+      };
+    }).withFailureHandler(function(e){ c.innerHTML = '<h2>Erreur</h2><p>' + esc(msgErr(e)) + '</p>'; })
+      .infoAnnulation(PARAMS.type, PARAMS.id, PARAMS.t);
+  }
+
+  /* ============================ ONGLETS ============================ */
+  function ouvrirOnglet(o){
+    [].forEach.call(document.querySelectorAll('.onglet'), function(b){ b.classList.toggle('actif', b.dataset.o === o); });
+    $('ongletTable').classList.toggle('cache', o !== 'table');
+    $('ongletEvts').classList.toggle('cache', o !== 'evts');
+    if (o === 'evts') chargerEvts();
+    window.scrollTo(0, 0);
+  }
+  [].forEach.call(document.querySelectorAll('.onglet'), function(b){ b.onclick = function(){ ouvrirOnglet(b.dataset.o); }; });
+
+  /* ============================ TABLE ============================ */
+  function init(i){
+    infos = i;
+    $('nom').textContent = i.nom;
+    $('pied').innerHTML = esc(i.adresse) + (i.telephone ? ' · <a href="tel:' + esc(i.telephone.replace(/\s/g,'')) + '">' + esc(i.telephone) + '</a>' : '');
+    $('personnes').max = i.maxPersonnes; $('personnes').min = i.minPersonnes; $('personnes').value = i.minPersonnes;
+    $('pMin').textContent = '👥 À partir de ' + i.minPersonnes + ' personnes';
+    if (i.nbEvenements) { $('nbEvts').textContent = i.nbEvenements; $('nbEvts').classList.remove('cache'); }
+
+    var sel = $('date');
+    i.dates.forEach(function(iso){
+      var o = document.createElement('option'); o.value = iso;
+      var d = (i.dispos || {})[iso], plein = d && i.creneaux.every(function(h){ return !d[h]; });
+      o.textContent = libelleDate(iso) + (plein ? ' — complet' : ''); sel.appendChild(o);
+    });
+    if (!i.dates.length){ var o = document.createElement('option'); o.textContent = 'Aucune date disponible'; o.value = ''; sel.appendChild(o); }
+    sel.onchange = function(){ majCreneaux(); majTables(); };
+    majCreneaux();
+    majTables();
+
+    $('chargement').classList.add('cache');
+    $('vuePrincipale').classList.remove('cache');
+    if (PARAMS.onglet === 'evenements') ouvrirOnglet('evts');
+  }
+
+  function placesRestantes(h){
+    var d = (infos.dispos || {})[$('date').value];
+    return d && h in d ? d[h] : infos.maxPersonnes;
+  }
+  function majNoteCreneau(){
+    var lib = heureChoisie && infos.liberations && infos.liberations[heureChoisie];
+    $('noteCreneau').textContent = lib ? '⏱️ Sur ce créneau, la table est à libérer à ' + lib + '.' : '';
+    $('noteCreneau').classList.toggle('cache', !lib);
+  }
+  function majCreneaux(){
+    var box = $('creneaux'); box.innerHTML = '';
+    infos.creneaux.forEach(function(h){
+      var reste = placesRestantes(h), lib = (infos.libelles && infos.libelles[h]) || h.replace(':', 'h');
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+      if (!reste) { b.className += ' off'; b.disabled = true; b.textContent = lib + ' · complet'; if (heureChoisie === h) heureChoisie = null; }
+      else {
+        b.textContent = lib;
+        if (heureChoisie === h) b.classList.add('actif');
+        b.onclick = function(){ heureChoisie = h; [].forEach.call(box.children, function(c){ c.classList.toggle('actif', c === b); }); majNoteCreneau(); majTables(); };
+      }
+      box.appendChild(b);
+    });
+    majNoteCreneau();
+  }
+
+  $('moins').onclick = function(){ var p = $('personnes'); p.value = Math.max(infos ? infos.minPersonnes : 6, (+p.value || 1) - 1); majTables(); };
+  $('plus').onclick = function(){ var p = $('personnes'); p.value = Math.min(infos ? infos.maxPersonnes : 20, (+p.value || 0) + 1); majTables(); };
+  $('personnes').addEventListener('change', function(){ majTables(); });
+
+  /* ---------- Choix de la table (bêta) ---------- */
+  var dispoTables = null, choixTables = null, demandeTables = 0;
+  function cle(l){ return l.slice().sort(function(a,b){ return a-b; }).join('+'); }
+  function nomTables(l){ return l.length > 1 ? 'Tables ' + l.join(' + ') : 'Table ' + l[0]; }
+  function majTables(){
+    var d = $('date').value, p = +$('personnes').value;
+    dispoTables = null; dessinerPlan();
+    if (!d || !heureChoisie) { $('infoTables').textContent = 'Choisissez le nombre de personnes, le soir et le créneau : les tables libres s’affichent en vert.'; return; }
+    if (!(p >= infos.minPersonnes && p <= infos.maxPersonnes)) { $('infoTables').textContent = 'De ' + infos.minPersonnes + ' à ' + infos.maxPersonnes + ' personnes.'; return; }
+    $('infoTables').textContent = 'Chargement des tables…';
+    var n = ++demandeTables;
+    google.script.run
+      .withSuccessHandler(function(r){
+        if (n !== demandeTables) return;
+        dispoTables = r;
+        if (choixTables && !r.options.some(function(o){ return cle(o.tables) === cle(choixTables); })) choixTables = null;
+        $('infoTables').textContent = r.options.length
+          ? '👆 Touchez une table verte sur le plan pour la choisir.'
+          : 'Plus de table adaptée à votre groupe sur ce créneau : envoyez quand même votre demande, l’équipe vous placera.';
+        dessinerPlan();
+      })
+      .withFailureHandler(function(e){ if (n === demandeTables) $('infoTables').textContent = msgErr(e); })
+      .getTablesDispo(d, heureChoisie, p);
+  }
+  function dessinerPlan(){
+    var prises = {}, libres = {}, choisies = {};
+    if (dispoTables) {
+      dispoTables.prises.forEach(function(t){ prises[t] = 1; });
+      dispoTables.options.forEach(function(o){ o.tables.forEach(function(t){ libres[t] = 1; }); });
+    }
+    (choixTables || []).forEach(function(t){ choisies[t] = 1; });
+    [].forEach.call(document.querySelectorAll('#planSvg .tbl'), function(g){
+      var t = +g.getAttribute('data-n');
+      g.classList.toggle('pris', !!prises[t]);
+      g.classList.toggle('dispo', !!libres[t] && !choisies[t]);
+      g.classList.toggle('choisi', !!choisies[t]);
+    });
+    $('choixTable').textContent = choixTables ? '✓ ' + nomTables(choixTables) + ' (' + placesDe(choixTables) + ' places)' : '';
+  }
+  function placesDe(l){
+    var o = (dispoTables && dispoTables.options || []).filter(function(x){ return cle(x.tables) === cle(l); })[0];
+    return o ? o.places : '';
+  }
+  $('planSvg').addEventListener('click', function(ev){
+    var g = ev.target.closest && ev.target.closest('.tbl');
+    if (!g || !dispoTables) return;
+    var t = +g.getAttribute('data-n');
+    var opts = dispoTables.options.filter(function(o){ return o.tables.indexOf(t) !== -1; });
+    if (!opts.length) return;
+    // Un 2e appui sur la même table passe à la combinaison suivante (ex. 29+30 → 29+34)
+    var i = choixTables ? opts.map(function(o){ return cle(o.tables); }).indexOf(cle(choixTables)) : -1;
+    choixTables = opts[(i + 1) % opts.length].tables;
+    dessinerPlan();
+  });
+  $('zoomPlan').onclick = function(){
+    var z = $('planBox').classList.toggle('zoom');
+    this.textContent = z ? '🔍 Réduire le plan' : '🔍 Agrandir le plan';
+    if (z) { var b = $('planBox'); b.scrollLeft = (b.scrollWidth - b.clientWidth) * 0.55; }
+  };
+
+  $('form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    erreur('erreur', '');
+    var data = {
+      personnes: $('personnes').value, date: $('date').value, heure: heureChoisie,
+      nom: $('nomClient').value, telephone: $('tel').value, email: $('email').value.trim(),
+      commentaire: $('commentaire').value, consentement: $('consentement').checked, tables: choixTables
+    };
+    if (!data.date) return erreur('erreur', 'Choisissez un soir.');
+    if (!data.heure) return erreur('erreur', "Choisissez un créneau.");
+    if (data.nom.trim().length < 2) return erreur('erreur', 'Indiquez votre nom.');
+    if (data.telephone.replace(/\D/g, '').length < 8) return erreur('erreur', 'Indiquez un numéro de téléphone valide.');
+    if (!emailOk(data.email)) return erreur('erreur', 'Indiquez une adresse e-mail valide : elle sert à vous envoyer la confirmation.');
+    if (!(+data.personnes >= infos.minPersonnes)) return erreur('erreur', 'Les réservations sont possibles à partir de ' + infos.minPersonnes + ' personnes.');
+    if (+data.personnes > infos.maxPersonnes) return erreur('erreur', 'Pour plus de ' + infos.maxPersonnes + ' personnes, merci de nous contacter.');
+    if (+data.personnes > placesRestantes(data.heure)) return erreur('erreur', 'Il ne reste que ' + placesRestantes(data.heure) + ' places sur ce créneau.');
+    if (dispoTables && dispoTables.options.length && !choixTables) return erreur('erreur', 'Choisissez votre table sur le plan.');
+    if (!data.consentement) return erreur('erreur', "Merci de cocher la case d'accord pour l'utilisation de vos coordonnées.");
+
+    var btn = $('envoyer'); btn.disabled = true; btn.textContent = 'Envoi en cours…';
+    google.script.run
+      .withSuccessHandler(function(r){
+        btn.disabled = false; btn.textContent = 'Envoyer ma pré-réservation';
+        $('form').classList.add('cache');
+        $('recap').innerHTML = '<b>' + esc(maj(r.dateTexte)) + '</b><br>' + esc(r.heureTexte || r.heure.replace(':','h')) + ' · ' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') +
+          (r.table ? '<br><b>' + esc(nomTables(r.table.split(' + '))) + '</b>' : '');
+        $('merciTexte').innerHTML = 'Un mail récapitulatif vient de partir à <b>' + esc(r.email) + '</b>. ' + (r.table
+          ? 'Vous recevrez un mail <b>avec votre table</b> dès que l’équipe aura validé votre pré-réservation.'
+          : 'Vous recevrez un mail dès que l’équipe aura validé votre pré-réservation, puis <b>votre numéro de table le jour de votre venue</b>.') + '<br><br>Si elle n’a pas pu être validée, vous pouvez tout de même venir : nous ferons notre possible pour vous installer.<br><br>Un empêchement ? Le lien pour annuler est dans le mail.';
+        $('merci').classList.remove('cache');
+        window.scrollTo(0, 0);
+      })
+      .withFailureHandler(function(e){ btn.disabled = false; btn.textContent = 'Envoyer ma pré-réservation'; erreur('erreur', msgErr(e)); if (/table/i.test(msgErr(e))) { choixTables = null; majTables(); } })
+      .envoyerReservation(data);
+  });
+  $('encoreTable').onclick = function(){
+    $('merci').classList.add('cache'); $('form').classList.remove('cache');
+    ['nomClient','tel','email','commentaire'].forEach(function(i){ $(i).value = ''; });
+    $('consentement').checked = false; window.scrollTo(0, 0);
+    choixTables = null; majTables();
+  };
+
+  /* ============================ ÉVÉNEMENTS ============================ */
+  function chargerEvts(){
+    $('vueInscription').classList.add('cache'); $('merciEvt').classList.add('cache');
+    $('listeEvts').classList.remove('cache');
+    $('listeEvts').innerHTML = '<div class="chargement">Chargement des événements…</div>';
+    google.script.run.withSuccessHandler(function(l){
+      EVTS = l || [];
+      if (!EVTS.length) { $('listeEvts').innerHTML = '<div class="vide">🎈 Aucun événement à venir pour le moment.<br>Revenez bientôt !</div>'; return; }
+      $('listeEvts').innerHTML = EVTS.map(function(e){
+        var tags = '<span class="tag ' + (e.payant ? 'prix' : 'places') + '">' + (e.payant ? euros(e.prix) + ' / pers.' : 'Gratuit') + '</span>';
+        if (e.equipe) tags += '<span class="tag">👥 Par équipe</span>';
+        tags += e.complet ? '<span class="tag complet">Complet · liste d’attente</span>'
+                          : '<span class="tag places">' + e.restantes + ' place' + (e.restantes > 1 ? 's' : '') + ' restante' + (e.restantes > 1 ? 's' : '') + '</span>';
+        var bouton = !e.ouvert ? '<button class="btn sec" disabled>Inscriptions fermées</button>'
+          : '<button class="btn' + (e.complet ? ' sec' : '') + '" data-id="' + esc(e.id) + '">' + (e.complet ? 'M’inscrire en liste d’attente' : 'Je m’inscris') + '</button>';
+        return '<div class="evt">' + (e.affiche ? '<img src="' + esc(e.affiche) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          '<div class="corps"><div class="date">' + esc(e.dateTexte) + (e.heure ? ' · ' + e.heure.replace(':', 'h') : '') + '</div>' +
+          '<h3>' + esc(e.titre) + '</h3>' + (e.description ? '<div class="desc">' + esc(e.description) + '</div>' : '') +
+          '<div class="tags">' + tags + '</div>' + bouton + '</div></div>';
+      }).join('');
+      [].forEach.call($('listeEvts').querySelectorAll('button[data-id]'), function(b){ b.onclick = function(){ ouvrirInscription(b.dataset.id); }; });
+    }).withFailureHandler(function(e){ $('listeEvts').innerHTML = '<div class="vide">' + esc(msgErr(e)) + '</div>'; })
+      .getEvenementsPublics();
+  }
+
+  function ouvrirInscription(id){
+    EVT = EVTS.filter(function(e){ return e.id === id; })[0]; if (!EVT) return;
+    $('listeEvts').classList.add('cache'); $('vueInscription').classList.remove('cache');
+    $('iDate').textContent = EVT.dateTexte + (EVT.heure ? ' · ' + EVT.heure.replace(':', 'h') : '');
+    $('iTitre').textContent = EVT.titre;
+    $('iAttente').classList.toggle('cache', !EVT.complet);
+    $('lblEquipe').classList.toggle('cache', !EVT.equipe); $('iEquipe').classList.toggle('cache', !EVT.equipe);
+    $('lblPers').classList.toggle('premier', !EVT.equipe);
+    $('lblPers').textContent = EVT.equipe ? 'Nombre de joueurs dans l’équipe' : 'Nombre de personnes';
+    $('iPers').value = EVT.equipe ? 2 : 1;
+    $('iEnvoyer').textContent = EVT.complet ? 'M’inscrire en liste d’attente' : 'Je m’inscris';
+    majPrix(); erreur('iErreur', ''); window.scrollTo(0, 0);
+  }
+  function majPrix(){
+    var n = Math.max(1, +$('iPers').value || 1);
+    var t = EVT.payant ? euros(EVT.prix) + ' / pers. → <b>' + euros(EVT.prix * n) + '</b> à régler sur place' : 'Gratuit';
+    if (!EVT.complet && n > EVT.restantes) t += '<br><span style="color:#ffd28f">⚠️ Il ne reste que ' + EVT.restantes + ' place(s) : au-delà, l’inscription passera en liste d’attente.</span>';
+    $('iPrix').innerHTML = t;
+  }
+  $('iPers').oninput = majPrix;
+  $('iMoins').onclick = function(){ $('iPers').value = Math.max(1, (+$('iPers').value || 1) - 1); majPrix(); };
+  $('iPlus').onclick = function(){ $('iPers').value = Math.min(99, (+$('iPers').value || 0) + 1); majPrix(); };
+  $('retourEvts').onclick = chargerEvts;
+  $('encoreEvt').onclick = chargerEvts;
+
+  $('formEvt').addEventListener('submit', function(ev){
+    ev.preventDefault(); erreur('iErreur', '');
+    var d = { evenement: EVT.id, nom: $('iNom').value, telephone: $('iTel').value, email: $('iEmail').value.trim(),
+      personnes: $('iPers').value, equipe: $('iEquipe').value, consentement: $('iConsent').checked };
+    if (EVT.equipe && d.equipe.trim().length < 2) return erreur('iErreur', 'Indiquez le nom de votre équipe.');
+    if (d.nom.trim().length < 2) return erreur('iErreur', 'Indiquez votre nom.');
+    if (d.telephone.replace(/\D/g, '').length < 8) return erreur('iErreur', 'Indiquez un numéro de téléphone valide.');
+    if (!emailOk(d.email)) return erreur('iErreur', 'Indiquez une adresse e-mail valide.');
+    if (!(+d.personnes >= 1)) return erreur('iErreur', 'Nombre de personnes invalide.');
+    if (!d.consentement) return erreur('iErreur', "Merci de cocher la case d'accord.");
+    var b = $('iEnvoyer'), txt = b.textContent; b.disabled = true; b.textContent = 'Envoi en cours…';
+    google.script.run.withSuccessHandler(function(r){
+      b.disabled = false; b.textContent = txt;
+      var att = r.statut !== 'Inscrit';
+      $('mRond').textContent = att ? '⏳' : '✓'; $('mRond').classList.toggle('att', att);
+      $('mTitre').textContent = att ? 'Vous êtes sur liste d’attente' : 'Inscription confirmée !';
+      $('mRecap').innerHTML = '<b>' + esc(r.titre) + '</b><br>' + esc(r.dateTexte) + (r.heure ? ' à ' + r.heure.replace(':', 'h') : '') +
+        '<br>' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') + (r.equipe ? ' · équipe « ' + esc(r.equipe) + ' »' : '') +
+        (r.payant ? '<br><span style="color:#ffd28f">' + euros(r.prix * r.personnes) + ' à régler sur place</span>' : '');
+      $('mTexte').innerHTML = (att ? 'L’événement est complet : nous vous enverrons un mail si une place se libère.<br><br>' : '') +
+        'Un mail de confirmation vient de partir à <b>' + esc(r.email) + '</b>. Le lien pour annuler est dedans.';
+      $('vueInscription').classList.add('cache'); $('merciEvt').classList.remove('cache');
+      ['iNom','iTel','iEmail','iEquipe'].forEach(function(i){ $(i).value = ''; }); $('iConsent').checked = false;
+      window.scrollTo(0, 0);
+    }).withFailureHandler(function(e){ b.disabled = false; b.textContent = txt; erreur('iErreur', msgErr(e)); })
+      .inscrireEvenement(d);
+  });
+
+  /* ============================ DÉMARRAGE ============================ */
+  if (PARAMS.page === 'annuler') pageAnnulation();
+  else google.script.run
+    .withSuccessHandler(init)
+    .withFailureHandler(function(){ $('chargement').textContent = 'Impossible de charger la page. Réessayez dans un instant.'; })
+    .getInfosPubliques();
+</script>
+</body>
+</html>
